@@ -21,21 +21,4 @@ namespace Calendar
             InitializeComponent();
         }
     }
-    public partial class AddNoteWindow : Window
-    {
-        public string NoteText { get; private set; }
-
-        public AddNoteWindow(DateTime date)
-        {
-            InitializeComponent();
-            Title = $"Заметка на {date:dd.MM.yyyy}";
-        }
-
-        private void Save_Click(object sender, RoutedEventArgs e)
-        {
-            NoteText = NoteBox.Text;
-            DialogResult = true;
-            Close();
-        }
-    }
 }

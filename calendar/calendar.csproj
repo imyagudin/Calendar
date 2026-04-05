@@ -8,12 +8,4 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Compile Remove="ViewModels\RelayCommand.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="ViewModels\RelayCommand.cs" />
-  </ItemGroup>
-
 </Project>

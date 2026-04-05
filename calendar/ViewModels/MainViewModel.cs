@@ -1,9 +1,6 @@
 ﻿using Calendar.Models;
-using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
-using System.Windows;
 using System.Windows.Input;
 
 namespace Calendar.ViewModels
@@ -16,15 +13,36 @@ namespace Calendar.ViewModels
         private DateTime _currentMonth = DateTime.Today;
         public string CurrentMonthText => _currentMonth.ToString("MMMM yyyy");
 
+        private DateModel _selectedDate;
+
+        private string _currentNoteText;
+        public string CurrentNoteText
+        {
+            get => _currentNoteText;
+            set
+            {
+                _currentNoteText = value;
+                OnPropertyChanged(nameof(CurrentNoteText));
+            }
+        }
+
+        public string SelectedDateText => _selectedDate != null
+            ? $"{_selectedDate.Date:dd.MM.yyyy}"
+            : "Выберите день в календаре";
+
         public ICommand NextMonthCommand { get; }
         public ICommand PrevMonthCommand { get; }
-        public ICommand AddNoteCommand { get; }
+
+        public ICommand SelectDayCommand { get; }
+        public ICommand SaveNoteCommand { get; }
 
         public MainViewModel()
         {
             NextMonthCommand = new RelayCommand(_ => ChangeMonth(1));
             PrevMonthCommand = new RelayCommand(_ => ChangeMonth(-1));
-            AddNoteCommand = new RelayCommand(AddNote);
+
+            SelectDayCommand = new RelayCommand(SelectDay);
+            SaveNoteCommand = new RelayCommand(SaveNote);
 
             GenerateCalendar();
         }
@@ -44,6 +62,8 @@ namespace Calendar.ViewModels
             int daysInMonth = DateTime.DaysInMonth(_currentMonth.Year, _currentMonth.Month);
 
             int offset = (int)firstDay.DayOfWeek;
+            if (offset == 0) offset = 7;
+            offset -= 1;
 
             for (int i = 0; i < offset; i++)
                 Dates.Add(new DateModel { Date = DateTime.MinValue, IsCurrentMonth = false });
@@ -58,19 +78,36 @@ namespace Calendar.ViewModels
             }
         }
 
-        private void AddNote(object parameter)
+        private void SelectDay(object parameter)
         {
             if (parameter is DateModel dateModel && dateModel.IsCurrentMonth)
             {
-                var window = new AddNoteWindow(dateModel.Date);
-                if (window.ShowDialog() == true)
+                _selectedDate = dateModel;
+                OnPropertyChanged(nameof(SelectedDateText));
+
+                var existingNote = Notes.FirstOrDefault(n => n.Date.Date == dateModel.Date.Date);
+
+                CurrentNoteText = existingNote != null ? existingNote.Text : string.Empty;
+            }
+        }
+
+        private void SaveNote(object parameter)
+        {
+            if (_selectedDate == null) return;
+
+            var existingNote = Notes.FirstOrDefault(n => n.Date.Date == _selectedDate.Date.Date);
+
+            if (existingNote != null)
+            {
+                existingNote.Text = CurrentNoteText;
+            }
+            else if (!string.IsNullOrWhiteSpace(CurrentNoteText))
+            {
+                Notes.Add(new Note
                 {
-                    Notes.Add(new Note
-                    {
-                        Date = dateModel.Date,
-                        Text = window.NoteText
-                    });
-                }
+                    Date = _selectedDate.Date,
+                    Text = CurrentNoteText
+                });
             }
         }
 
